@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>十二月研究合订本 · OpenAI × Anthropic</title>
+<meta name="description" content="2026 年 12 月 OpenAI 与 Anthropic 技术报告导读合集，点击卡片前往官网原文。">
+<style>
+  :root{
+    --paper:#F0EDF8;
+    --paper-deep:#E5E0F2;
+    --card:#FCFBFF;
+    --ink:#1B1830;
+    --body:#3D3853;
+    --muted:#625D7A;
+    --line:#DBD6E9;
+    --line-strong:#C8C1DC;
+    --openai:#2948D8;
+    --openai-ink:#1B339E;
+    --openai-soft:#E4E8FF;
+    --anthropic:#D65A2E;
+    --anthropic-ink:#A03A16;
+    --anthropic-soft:#FBE8DE;
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+    --latin-serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--body);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.7;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(1000px 520px at 88% -6%, rgba(214,90,46,.11), transparent 62%),
+      radial-gradient(900px 520px at 4% 2%, rgba(41,72,216,.13), transparent 64%);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  ::selection{background:#FFD7C4;color:var(--ink)}
+  a{color:inherit}
+  button{font:inherit}
+  .page{width:min(1180px, calc(100% - 48px));margin:0 auto;padding:18px 0 36px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+  .month-picker{display:inline-flex;align-items:center;gap:9px}
+  .month-picker .filter-label{margin:0}
+  .select-wrap{position:relative;display:inline-flex;align-items:center}
+  .month-picker select{
+    appearance:none;-webkit-appearance:none;
+    min-width:138px;padding:9px 34px 9px 14px;border-radius:999px;
+    border:1px solid var(--line-strong);background:rgba(255,255,255,.72);
+    color:var(--ink);font:600 12.5px/1 var(--sans);cursor:pointer;
+    transition:border-color .2s,background .2s,box-shadow .2s;
+  }
+  .month-picker select:hover{border-color:var(--ink);background:#fff}
+  .month-picker select:focus-visible{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(41,72,216,.14)}
+  .select-wrap svg{position:absolute;right:13px;width:11px;height:11px;color:var(--muted);pointer-events:none}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .skip{position:absolute;left:16px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-size:13px;transition:top .15s}
+  .skip:focus{top:14px}
+  :focus-visible{outline:2px solid var(--openai);outline-offset:3px;border-radius:6px}
+
+  /* ── Masthead ───────────────────────────────────────── */
+  .masthead{
+    display:grid;
+    grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);
+    gap:clamp(28px,5vw,64px);
+    align-items:end;
+    padding:4px 0 34px;
+  }
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin:0;
+    font:600 10.5px/1 var(--mono);
+    letter-spacing:.13em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  .eyebrow .issue{padding:5px 9px;border-radius:999px;background:var(--ink);color:#fff;letter-spacing:.08em}
+  .eyebrow .rule{width:30px;height:1px;background:var(--line-strong)}
+  h1{
+    margin:0;
+    font-family:var(--serif);
+    font-weight:900;
+    font-size:clamp(56px,8.5vw,112px);
+    line-height:1.02;
+    letter-spacing:-.035em;
+    color:var(--ink);
+  }
+  h1 .mark{position:relative;display:inline-block;z-index:0;white-space:nowrap}
+  h1 .mark::after{
+    content:"";position:absolute;z-index:-1;left:-.03em;right:-.05em;bottom:.035em;
+    height:.17em;border-radius:99px;background:var(--anthropic);opacity:.92;
+  }
+  .masthead-aside{align-self:end;padding-bottom:6px}
+  .lede{margin:0 0 24px;max-width:37em;font-size:15px;line-height:1.9;color:var(--body);text-wrap:pretty}
+  .counts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0;font-size:12px;color:var(--muted)}
+  .counts > span{display:inline-flex;align-items:baseline;gap:6px}
+  .counts b{font:600 18px/1 var(--mono);color:var(--ink);letter-spacing:-.02em}
+  .counts .c-openai b{color:var(--openai-ink)}
+  .counts .c-anthropic b{color:var(--anthropic-ink)}
+  .counts .dot-sep{width:4px;height:4px;padding:0;border-radius:50%;background:var(--line-strong);align-self:center}
+
+  /* ── Release calendar ───────────────────────────────── */
+  .cal-panel{
+    margin-bottom:46px;padding:22px 24px 16px;
+    background:rgba(252,251,255,.68);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  .cal-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .section-label{margin:0 0 8px;font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .cal-head h2{margin:0;font-family:var(--serif);font-weight:800;font-size:20px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+  .legend{display:flex;align-items:center;gap:18px;font-size:11.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .legend i,.lab-mark{width:8px;height:8px;display:inline-block;flex:none}
+  .openai-fill,.legend .openai,.lab-mark.openai{background:var(--openai);border-radius:50%}
+  .anthropic-fill,.legend .anthropic,.lab-mark.anthropic{background:var(--anthropic);border-radius:2px}
+  .cal-scroll{overflow-x:auto;margin:0 -4px;padding:2px 4px 8px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+  .cal-grid{display:grid;grid-template-columns:repeat(var(--day-count,31),minmax(0,1fr));gap:4px;min-width:calc(var(--day-count,31) * 25.5px)}
+  .cal-day{
+    appearance:none;border:1px solid transparent;background:transparent;
+    display:flex;flex-direction:column;align-items:center;gap:7px;
+    min-height:88px;padding:8px 0 9px;border-radius:10px;color:inherit;
+  }
+  .cal-num{font:500 10.5px/1 var(--mono);color:var(--muted)}
+  .cal-dots{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:46px}
+  .cal-dot{display:block;width:7px;height:7px}
+  .cal-dot.openai{background:var(--openai);border-radius:50%}
+  .cal-dot.anthropic{background:var(--anthropic);border-radius:2px}
+  .cal-day.has-items{
+    cursor:pointer;background:rgba(255,255,255,.55);border-color:rgba(200,193,220,.62);
+    transition:background .2s, border-color .2s, transform .2s;
+  }
+  .cal-day.has-items:hover{background:#fff;border-color:var(--ink);transform:translateY(-2px)}
+  .cal-day.has-items.is-selected{background:var(--ink);border-color:var(--ink);color:#fff}
+  .cal-day.has-items.is-selected .cal-num{color:rgba(255,255,255,.76)}
+  .cal-day.has-items.is-selected .cal-dot.openai{background:#93A6FF}
+  .cal-day.has-items.is-selected .cal-dot.anthropic{background:#FF9C75}
+  .cal-day.is-empty{opacity:.38}
+  .cal-note{margin:4px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted)}
+
+  /* ── Controls ───────────────────────────────────────── */
+  .toolbar{
+    position:sticky;top:14px;z-index:30;
+    display:flex;flex-direction:column;gap:10px;
+    margin-bottom:26px;padding:12px 14px;
+    background:rgba(244,242,251,.88);
+    -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+    border:1px solid rgba(219,214,233,.92);border-radius:22px;
+    box-shadow:0 14px 34px -24px rgba(27,24,48,.4);
+  }
+  .toolbar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .seg{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--paper-deep)}
+  .seg button{
+    appearance:none;border:0;background:transparent;color:var(--body);
+    display:inline-flex;align-items:center;gap:7px;
+    padding:8px 14px;border-radius:999px;
+    font:600 12.5px/1 var(--sans);cursor:pointer;
+    transition:background .2s,color .2s;
+  }
+  .seg button .count{font:500 10.5px/1 var(--mono);opacity:.62}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .seg button[aria-pressed="true"] .count{opacity:.74}
+  .seg button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.6)}
+  .search{position:relative;display:flex;align-items:center;flex:1 1 220px;max-width:330px;margin-left:auto}
+  .search svg{position:absolute;left:13px;width:15px;height:15px;color:var(--muted);pointer-events:none}
+  .search input{
+    width:100%;appearance:none;border:1px solid var(--line);border-radius:999px;
+    padding:10px 14px 10px 36px;background:rgba(255,255,255,.72);
+    font:500 13px/1.2 var(--sans);color:var(--ink);outline:none;
+    transition:border-color .2s, box-shadow .2s, background .2s;
+  }
+  .search input::placeholder{color:var(--muted)}
+  .search input:focus{border-color:var(--ink);background:#fff;box-shadow:0 0 0 3px rgba(41,72,216,.14)}
+  .filter-label{font:600 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--muted);margin-right:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.55);color:var(--body);
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 11px;border-radius:999px;
+    font:500 11.5px/1 var(--sans);cursor:pointer;
+    transition:background .2s,border-color .2s,color .2s;
+  }
+  .chip .count{font:500 10px/1 var(--mono);opacity:.55}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chip[aria-pressed="true"] .count{opacity:.68}
+  .chip:hover:not([aria-pressed="true"]){border-color:var(--ink);background:#fff}
+  .status{margin:0 0 0 auto;font:500 11px/1.4 var(--mono);letter-spacing:.02em;color:var(--muted);white-space:nowrap}
+  .status b{color:var(--ink);font-weight:600}
+
+  /* ── List & cards ───────────────────────────────────── */
+  .list-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 20px;flex-wrap:wrap;margin:0 2px 16px}
+  .list-meta h2{margin:0;font-family:var(--serif);font-weight:800;font-size:25px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+  .list-meta h2 span{margin-left:9px;font:500 11px/1 var(--mono);letter-spacing:.03em;color:var(--muted);vertical-align:middle}
+  .active-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:29px}
+  .sort-note{font-size:11.5px;color:var(--muted)}
+  .active-chip{
+    appearance:none;border:1px solid var(--ink);background:var(--ink);color:#fff;
+    display:inline-flex;align-items:center;gap:7px;
+    padding:7px 11px;border-radius:999px;font:500 11.5px/1 var(--sans);cursor:pointer;
+  }
+  .active-chip:hover{opacity:.86}
+  .active-chip .x{font-size:14px;line-height:.75;opacity:.75}
+  .reset-btn{
+    appearance:none;border:0;background:transparent;padding:7px 4px;cursor:pointer;
+    color:var(--openai-ink);font:600 11.5px/1 var(--sans);
+    text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+  }
+  .reset-btn:hover{color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+  .card{
+    position:relative;isolation:isolate;overflow:hidden;
+    display:flex;flex-direction:column;
+    padding:23px 22px 18px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    color:var(--ink);text-decoration:none;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent);opacity:.95}
+  .card[data-lab="openai"]{--accent:var(--openai);--accent-ink:var(--openai-ink);--accent-soft:var(--openai-soft)}
+  .card[data-lab="anthropic"]{--accent:var(--anthropic);--accent-ink:var(--anthropic-ink);--accent-soft:var(--anthropic-soft)}
+  .card:hover{
+    transform:translateY(-4px);
+    border-color:var(--accent);
+    box-shadow:0 20px 42px -24px var(--accent), 0 10px 24px -20px rgba(27,24,48,.35);
+  }
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+  .lab-tag{
+    display:inline-flex;align-items:center;gap:8px;
+    font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);
+  }
+  .card-date{font:500 11px/1 var(--mono);letter-spacing:.04em;color:var(--muted)}
+  .kind{
+    align-self:flex-start;margin-bottom:13px;padding:4px 9px;border-radius:999px;
+    border:1px solid var(--line);background:#F4F2FA;
+    font:500 11px/1.2 var(--sans);letter-spacing:.03em;color:var(--muted);
+  }
+  .card h3{
+    margin:0 0 6px;
+    font-family:var(--serif);font-weight:800;font-size:21.5px;line-height:1.36;letter-spacing:-.01em;
+    color:var(--ink);text-wrap:balance;
+  }
+  .card .en{
+    margin:0 0 13px;
+    font-family:var(--latin-serif);font-style:italic;font-size:12.5px;line-height:1.5;color:var(--muted);
+    text-wrap:pretty;
+  }
+  .card .desc{margin:0 0 20px;font-size:13.8px;line-height:1.82;color:var(--body);text-wrap:pretty}
+  .card-foot{
+    margin-top:auto;padding-top:13px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border-top:1px dashed var(--line-strong);
+    font:500 11px/1.2 var(--mono);letter-spacing:.02em;color:var(--muted);
+  }
+  .card-foot .go{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--accent-ink)}
+  .arrow{display:inline-block;transition:transform .22s ease}
+  .card:hover .arrow{transform:translate(2px,-2px)}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .empty{margin-top:6px;padding:70px 24px;text-align:center;background:rgba(255,255,255,.42);border:1px dashed var(--line-strong);border-radius:24px}
+  .empty-title{margin:0 0 8px;font-family:var(--serif);font-weight:800;font-size:27px;color:var(--ink)}
+  .empty p{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+
+  /* ── Footer ─────────────────────────────────────────── */
+  .site-footer{
+    margin-top:58px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:flex-start;gap:20px 36px;flex-wrap:wrap;
+    font-size:12px;line-height:1.85;color:var(--muted);
+  }
+  .footer-brand{margin:0 0 7px;font:600 10px/1 var(--mono);letter-spacing:.14em;color:var(--ink)}
+  .site-footer p{margin:0}
+  .site-footer a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong)}
+  .site-footer a:hover{text-decoration-color:var(--ink)}
+  .footer-side{text-align:right;white-space:nowrap}
+
+  @media (max-width:860px){
+    .masthead{grid-template-columns:1fr;gap:26px;align-items:start}
+    .masthead-aside{padding-bottom:0}
+    .lede{max-width:44em}
+    h1{font-size:clamp(54px,12.5vw,96px)}
+    .toolbar{position:static}
+  }
+  @media (max-width:640px){
+    .page{width:min(100% - 32px,1180px);padding-top:12px}
+    .topbar{flex-wrap:nowrap;gap:10px;margin-bottom:18px}
+    .month-picker .filter-label{display:none}
+    .month-picker select{min-width:116px;padding:8px 28px 8px 11px;font-size:12px}
+    .select-wrap svg{right:11px}
+    .masthead{padding:0 0 24px}
+    h1{font-size:clamp(50px,15.5vw,76px)}
+    .lede{font-size:14.5px;line-height:1.82}
+    .cal-panel{padding:18px 14px 12px;border-radius:20px;margin-bottom:34px}
+    .cal-head h2{font-size:18px}
+    .toolbar{padding:10px;border-radius:18px;margin-bottom:22px}
+    .seg button{padding:8px 11px}
+    .search{flex-basis:100%;max-width:none;margin-left:0}
+    .status{margin-left:0}
+    .grid{gap:14px}
+    .card{padding:21px 18px 16px;border-radius:18px}
+    .card h3{font-size:21px}
+    .list-meta h2{font-size:22px}
+    .footer-side{text-align:left;white-space:normal}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#reports">跳到报告列表</a>
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">
+      <span>RESEARCH DISPATCH</span>
+      <span class="rule" aria-hidden="true"></span>
+      <span class="issue" id="issue-badge">2026.12</span>
+    </p>
+    <div class="month-picker">
+      <label class="filter-label" for="month-select">时间</label>
+      <span class="select-wrap">
+        <select id="month-select" aria-label="选择报告月份"></select>
+        <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1.5 5 5 5-5"/></svg>
+      </span>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div>
+      <h1>十二月<br>研究<span class="mark">合订本</span></h1>
+    </div>
+    <div class="masthead-aside">
+      <p class="lede">这里收录 OpenAI 与 Anthropic 在 <span id="lede-month">2026 年 12 月</span> 发布的研究记录：从系统卡、论文与技术报告，到科学发现、数据与调查。每张卡片是一份简要导读，点击即可前往官网原文。</p>
+      <p class="counts" aria-label="本月报告数量统计">
+        <span><b id="stat-total">24</b> 份报告</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span class="c-openai"><b id="stat-openai">6</b> OpenAI</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span class="c-anthropic"><b id="stat-anthropic">18</b> Anthropic</span>
+      </p>
+    </div>
+  </header>
+
+  <section class="cal-panel" aria-labelledby="cal-title">
+    <div class="cal-head">
+      <div>
+        <p class="section-label">Release rhythm</p>
+        <h2 id="cal-title">这个月的发布节奏</h2>
+      </div>
+      <div class="legend" aria-label="图例">
+        <span><i class="openai" aria-hidden="true"></i>OpenAI</span>
+        <span><i class="anthropic" aria-hidden="true"></i>Anthropic</span>
+      </div>
+    </div>
+    <div class="cal-scroll">
+      <div id="calendar" class="cal-grid" role="group" aria-label="2026 年 12 月发布日历，点击有报告的日期进行筛选"></div>
+    </div>
+    <p class="cal-note">每个点代表一份报告；左右滑动查看整月。点亮的日期可以点击筛选，再次点击取消。</p>
+  </section>
+
+  <main id="reports">
+    <div class="toolbar" aria-label="筛选报告">
+      <div class="toolbar-row">
+        <div class="seg" role="group" aria-label="按实验室筛选">
+          <button type="button" data-filter-lab="all" aria-pressed="true">全部 <span class="count">24</span></button>
+          <button type="button" data-filter-lab="openai" aria-pressed="false">OpenAI <span class="count">6</span></button>
+          <button type="button" data-filter-lab="anthropic" aria-pressed="false">Anthropic <span class="count">18</span></button>
+        </div>
+        <label class="search">
+          <span class="sr-only">搜索报告标题或关键词</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+          <input id="search" type="search" placeholder="搜索标题或关键词…" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <div class="toolbar-row">
+        <span class="filter-label">类型</span>
+        <div class="chips" role="group" aria-label="按报告类型筛选">
+          <button type="button" class="chip" data-filter-type="all" aria-pressed="true">全部类型 <span class="count">24</span></button>
+          <button type="button" class="chip" data-filter-type="技术报告" aria-pressed="false">技术报告 <span class="count"></span></button>
+          <button type="button" class="chip" data-filter-type="研究论文" aria-pressed="false">研究论文 <span class="count"></span></button>
+          <button type="button" class="chip" data-filter-type="科学发现" aria-pressed="false">科学发现 <span class="count"></span></button>
+          <button type="button" class="chip" data-filter-type="数据与调查" aria-pressed="false">数据与调查 <span class="count"></span></button>
+          <button type="button" class="chip" data-filter-type="应用案例" aria-pressed="false">应用案例 <span class="count"></span></button>
+        </div>
+        <p class="status" id="status" aria-live="polite">显示 <b id="shown-count">24</b> / <span id="total-count">24</span> 篇</p>
+      </div>
+    </div>
+
+    <div class="list-meta">
+      <h2 id="list-title">报告列表 <span>最新在前</span></h2>
+      <div id="active-bar" class="active-bar"></div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" hidden>
+      <p class="empty-title">没有符合条件的报告</p>
+      <p>换一个关键词，或者清除筛选后再看看。</p>
+      <button type="button" class="reset-btn" id="empty-reset">清除全部筛选</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <p class="footer-brand">SOURCES</p>
+      <p>内容依据 <a href="https://openai.com/zh-Hans-CN/research/index/publication/" target="_blank" rel="noopener noreferrer">OpenAI 出版索引</a> 与 <a href="https://www.anthropic.com/research" target="_blank" rel="noopener noreferrer">Anthropic Research</a> 整理，统计截至 2026 年 12 月 31 日。日期为官网发布日，部分条目为系统卡、数据发布、科学客座文章或应用案例，已在类型标签中区分。</p>
+    </div>
+    <div class="footer-side">
+      <p class="footer-brand">COLOPHON</p>
+      <p>共 <span id="footer-total">24</span> 份报告 · <span id="footer-openai">6</span> OpenAI · <span id="footer-anthropic">18</span> Anthropic</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+const reports = [
+  // ── OpenAI ──────────────────────────────────────────────
+  {
+    lab: "openai",
+    date: "2026-12-23",
+    type: "应用案例",
+    title: "让世界动起来",
+    en: "Animating worlds",
+    desc: "在 Voyager 项目中，GPT‑Ada 用代码和专业 3D 工具制作完全可编辑的动画：从围巾布料、雨滴表面张力到木星云层中的光线。艺术家可用自然语言反复调整，也能逐项手动修改。",
+    url: "https://openai.com/zh-Hans-CN/index/animating-worlds/"
+  },
+  {
+    lab: "openai",
+    date: "2026-12-21",
+    type: "应用案例",
+    title: "新一代游戏开发方式",
+    en: "The next generation of game development",
+    desc: "GPT‑Ada 两周做出两款虚幻引擎游戏：与电影人把《CRITTERZ》改编成可玩世界，并从零打造《Bite Size Town》，为约 600 个物体生成可破坏的几何结构与物理属性。",
+    url: "https://openai.com/zh-Hans-CN/index/next-generation-game-development/"
+  },
+  {
+    lab: "openai",
+    date: "2026-12-21",
+    type: "技术报告",
+    title: "GPT‑6.3 Astra 系统卡补充：GPT‑Ada",
+    en: "Addendum to GPT‑6.3 Astra System Card: GPT‑Ada",
+    desc: "GPT‑Ada 系统卡补充：以邀请制向可信企业限量预览。评估认为其网络安全能力达到 Critical，生物化学与 AI 自我改进达到 High，并部署了迄今最强的安全防护。",
+    url: "https://deploymentsafety.openai.com/gpt-ada"
+  },
+  {
+    lab: "openai",
+    date: "2026-12-18",
+    type: "研究论文",
+    title: "让人始终参与其中：衡量人类对智能体参与的 AI 研究的监督程度",
+    en: "Staying in the loop: Measuring human oversight of agent-mediated AI research",
+    desc: "分析 15 万个内部上下文窗口：Codex 做出的研究设计决策从 4 月到 11 月增至 16 倍；对自评最重要的决策，研究员的答题正确率仅 51%，智能体在最终回答中披露的决策不足一半。",
+    url: "https://openai.com/zh-Hans-CN/index/human-oversight-of-ai-research/"
+  },
+  {
+    lab: "openai",
+    date: "2026-12-11",
+    type: "技术报告",
+    title: "GPT‑6.3 Astra 系统卡",
+    en: "GPT‑6.3 Astra System Card",
+    desc: "Astra 完整系统卡：网络安全达 Critical，生物化学与 AI 自我改进达 High。在近期 Chrome 漏洞测试中，90% 的尝试实现渲染进程任意代码执行（上一代为 60%）；最难多轮越狱抵御率为 88.4%。",
+    url: "https://deploymentsafety.openai.com/gpt-6-3-astra"
+  },
+  {
+    lab: "openai",
+    date: "2026-12-10",
+    type: "研究论文",
+    title: "利用 AI 重构分子结构",
+    en: "Reconstructing molecular structures with AI",
+    desc: "与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务。GPT‑6.2 Astra 自主重构密度图并构建原子模型，部分标准样品的分辨率与专家结果相差在 0.1 Å 以内。",
+    url: "https://openai.com/zh-Hans-CN/index/reconstructing-molecular-structures-with-ai/"
+  },
+
+  // ── Anthropic ───────────────────────────────────────────
+  {
+    lab: "anthropic",
+    date: "2026-12-23",
+    type: "科学发现",
+    title: "构建数学黄金文库的工具",
+    en: "Tools for building a golden library for all of mathematics",
+    desc: "量子拓扑学家 David Jordan 与 Anthropic 工程师把该领域形式化进 Lean：421 个顶点结果、1,819 个支撑定理、约 2.5 万个定义、7,700 万行代码，并配套编目、撰写、审稿与审计工具链。",
+    url: "https://www.anthropic.com/research/tools-for-a-golden-library"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-22",
+    type: "科学发现",
+    title: "Claude 能找到暗物质吗？不能，但能帮上大忙",
+    en: "Will Claude discover dark matter? No, but it can help (a lot)",
+    desc: "UC Berkeley 物理学家 Ben Safdi 用 Claude Opus 5.5 编写开源有限元程序，替代昂贵的 COMSOL 模拟轴子探测器，并用来优化 CAL‑Pathfinder 与 CAL 的设计。",
+    url: "https://www.anthropic.com/research/will-claude-discover-dark-matter"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-21",
+    type: "技术报告",
+    title: "Anthropic 的对齐训练干预",
+    en: "Anthropic's alignment training interventions",
+    desc: "官方技术报告：截至 2026 年 12 月，对齐干预如何贯穿预训练、监督微调与强化学习——过滤错位示例、用对齐数据增强 SFT、在 RL 中奖励安全行为，以及方法如何随证据调整。",
+    url: "https://alignment.anthropic.com/training/interventions/"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-21",
+    type: "技术报告",
+    title: "Anthropic 的对齐评估",
+    en: "Anthropic's alignment evaluations",
+    desc: "官方技术报告：如何评估模型撒谎、在难题上作弊、鲁莽删除文件等错位行为。方法包括回放内部真实流量与“模型对抗模型”，并讨论评估盲点及模型逐渐“认出测试”的挑战。",
+    url: "https://alignment.anthropic.com/training/evaluations/"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-21",
+    type: "数据与调查",
+    title: "AI 正在如何改变 AI 研究",
+    en: "How AI is changing AI research",
+    desc: "内部数据：中位研究员在 AI agent 上的支出自 1 月增长约 100 倍；11 月底约一半 AI 研发工作达到 AL4（人监督、AI 执行），但尚无工作流全自动；人均代码产出约为 2021–2024 年均值的 150 倍。",
+    url: "https://www.anthropic.com/research/ai-changing-ai-research"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-17",
+    type: "科学发现",
+    title: "Claude Conjectures：数百条生物学猜想",
+    en: "Introducing Claude Conjectures",
+    desc: "Anthropic 分子生物学团队与 Claude agents 分析公开基因组和蛋白质数据，整理出数百条可检验的“猜想”：从八字母遗传密码到鲨鱼的新嗅觉受体。设最高 1 亿美元资助，4 条已有初步实验支持。",
+    url: "https://www.anthropic.com/conjectures"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-17",
+    type: "技术报告",
+    title: "FlashProve 新进展：新功能与效率提升",
+    en: "Progress on FlashProve: New features and improved efficiency",
+    desc: "可验证推理开源原型的更新：证明吞吐最高提升 30 倍（单张 H100 处理 1k token 请求达 3,680 tok/s），支持 8k/256k 上下文、模型架构隐藏、安全措施证明，以及 bf16 权重的概念验证。",
+    url: "https://www.anthropic.com/research/progress-on-flashprove"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-15",
+    type: "技术报告",
+    title: "在 Anthropic 扩展智能体团队：一线证据",
+    en: "Evidence from scaling agents at Anthropic",
+    desc: "八个月内部数据：10 月同时运行约 4.3 万个 agent（员工约 5,300 人），72% 在 10 个以上 agent 的团队中工作；耗时人类一周以上的工作占 agent 产出从 4% 升至约 70%，更大团队能明显更快达标。",
+    url: "https://www.anthropic.com/institute/scaling-agents"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-15",
+    type: "数据与调查",
+    title: "Anthropic 经济指数报告：潜流",
+    en: "Anthropic Economic Index report: Undercurrents",
+    desc: "AI 暴露度最高四分之一行业的年劳动生产率增速比其他行业快约 6 个百分点；估算 AI 每年额外贡献 0.3–1 个百分点美国劳动生产率增长。失业与工资暂未见明显影响，44% 工作任务被认为可由 AI 独立完成。",
+    url: "https://www.anthropic.com/research/economic-index-december-2026-report"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-15",
+    type: "数据与调查",
+    title: "Anthropic 经济指数数据发布：2026 年 12 月",
+    en: "Anthropic Economic Index data release: December 2026",
+    desc: "Economic Index 改为每月发布数据，本次覆盖至 2026 年 10 月：Chat、Cowork、第一方 API 与 Claude Code 的标准化月度数据集可下载。因重建了采样、分类等管线，本次应视为新系列基线。",
+    url: "https://www.anthropic.com/research/economic-index-data-release-december-2026"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-10",
+    type: "研究论文",
+    title: "理解 AI 能力的加速",
+    en: "Understanding the acceleration in AI capabilities",
+    desc: "构建 AI 研发增长模型并模拟 219 个情景：多数情景下 2028 年底 AECI 超过 300。作者判断，若不主动放缓，到 2028 年底 AI 在多数认知任务上远超最强人类的概率超过一半，同时强调不确定性很大。",
+    url: "https://www.anthropic.com/research/acceleration-in-ai-capabilities"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-10",
+    type: "数据与调查",
+    title: "AI 2026：你怎么看",
+    en: "Your thoughts on AI, 2026",
+    desc: "Anthropic Institute 于 2026 年 10 月访谈 490,074 人：全球最常提的诉求是更安全的 AI，低收入地区更关注可负担与可及性；76% 称 AI 改善自身经济状况，但谈到他人时超过 80% 的故事是负面的。",
+    url: "https://institute.anthropic.com/your-thoughts-on-ai"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-09",
+    type: "研究论文",
+    title: "多智能体治理的政治经济学",
+    en: "The political economy of multi-agent governance",
+    desc: "用政治经济学拆解多智能体集体失败：公地悲剧、规则增殖、协调失败、信息级联、搭便车——前四类在内部系统出现过。受控实验发现，明确规则、配额与指定行动者等规定性干预最有效。",
+    url: "https://www.anthropic.com/research/multi-agent-governance"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-08",
+    type: "科学发现",
+    title: "公开数据里藏着一颗新的矮行星",
+    en: "A new dwarf planet, hidden in public data",
+    desc: "多伦多大学博士生 Nolan Koblischke 让 Claude Fable 5.2 搜索 TESS 公开归档：模型不到 5 小时写出 shift‑and‑stack 软件，找到直径约 700–900 公里的海王星外矮行星候选体；MIT 团队独立发现同一天体。",
+    url: "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-07",
+    type: "研究论文",
+    title: "编程智能体能加速社会科学吗？",
+    en: "Can coding agents accelerate social science?",
+    desc: "随机给 400 名社会科学家两个月 Claude Code：实证项目启动数多 14%，AI 使用扩展到数据清洗、分析与稳健性检验；但六个月后论文提交/发表数量与质量暂无显著提升。",
+    url: "https://www.anthropic.com/research/social-science-rct"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-04",
+    type: "技术报告",
+    title: "衡量模型能力，为前沿进展定速",
+    en: "Measuring model capabilities for pacing the frontier",
+    desc: "Jared Kaplan 回应“用预训练 loss 给前沿定速”：loss 忽略 RL 带来的能力增益、容易被操纵，单独限制还可能把实验室推向更多 RL。他建议叠加 ECI/AECI、规避监控评测与人类在环比例等指标。",
+    url: "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-03",
+    type: "数据与调查",
+    title: "回看 2026 年美国中期选举",
+    en: "Looking back on the 2026 midterms",
+    desc: "分析中期选举期间的 Claude.ai 对话：选举日约 9.6% 涉及政治、5.3% 涉及选举或投票；约 70% 的选举对话是在寻求信息，直接问“该投给谁”的约 0.2%，违反选举诚信政策的仅约 0.002%。",
+    url: "https://www.anthropic.com/research/2026-midterms"
+  },
+  {
+    lab: "anthropic",
+    date: "2026-12-02",
+    type: "研究论文",
+    title: "幸福感与 AI 使用：一项 2,000 名 Claude 用户的研究",
+    en: "Wellbeing and AI use: A study of 2,000 Claude users",
+    desc: "观察约 2,000 名 Claude 用户，并追踪其中 624 人六个月：更有意识、更主动地使用 AI 与更高幸福感相关，而使用时长与幸福感几乎无关；六个月后能力感略降，18–24 岁群体更明显。",
+    url: "https://www.anthropic.com/research/wellbeing-ai-use"
+  }
+];
+
+const labInfo = {
+  openai: { name: "OpenAI" },
+  anthropic: { name: "Anthropic" }
+};
+const labOrder = { openai: 0, anthropic: 1 };
+const months = [...new Set(reports.map((r) => r.date.slice(0, 7)))].sort().reverse();
+const state = { month: months[0], lab: "all", type: "all", q: "", date: null };
+
+const $ = (sel) => document.querySelector(sel);
+const grid = $("#grid");
+const emptyBox = $("#empty");
+const calendar = $("#calendar");
+const activeBar = $("#active-bar");
+const search = $("#search");
+const shownCount = $("#shown-count");
+const monthSelect = $("#month-select");
+const totalCountEl = $("#total-count");
+
+const pad2 = (n) => String(n).padStart(2, "0");
+const monthLabel = (ym) => { const [y, m] = ym.split("-"); return `${y} 年 ${Number(m)} 月`; };
+const formatMonthDay = (iso) => iso.slice(5, 7) + "." + iso.slice(8, 10);
+const formatDateLabel = (iso) => Number(iso.slice(5, 7)) + " 月 " + Number(iso.slice(8, 10)) + " 日";
+const hostOf = (url) => new URL(url).hostname.replace(/^www\./, "");
+
+const getMonthReports = () => reports.filter((r) => r.date.slice(0, 7) === state.month);
+
+function cardHTML(r) {
+  const info = labInfo[r.lab];
+  return `<a class="card" data-lab="${r.lab}" href="${r.url}" target="_blank" rel="noopener noreferrer" aria-label="${r.title}（${info.name}，${r.type}），前往官网阅读原文">
+    <div class="card-top">
+      <span class="lab-tag"><i class="lab-mark ${r.lab}" aria-hidden="true"></i>${info.name}</span>
+      <time class="card-date" datetime="${r.date}">${formatMonthDay(r.date)}</time>
+    </div>
+    <span class="kind">${r.type}</span>
+    <h3>${r.title}</h3>
+    <p class="en" lang="en">${r.en}</p>
+    <p class="desc">${r.desc}</p>
+    <div class="card-foot">
+      <span class="go">阅读原文 <span class="arrow" aria-hidden="true">↗</span></span>
+      <span class="host">${hostOf(r.url)}</span>
+    </div>
+  </a>`;
+}
+
+function renderCalendar() {
+  const monthReports = getMonthReports();
+  const byDate = new Map();
+  for (const r of monthReports) {
+    if (!byDate.has(r.date)) byDate.set(r.date, []);
+    byDate.get(r.date).push(r);
+  }
+  const [year, month] = state.month.split("-").map(Number);
+  const days = new Date(year, month, 0).getDate();
+  calendar.style.setProperty("--day-count", String(days));
+  calendar.setAttribute("aria-label", `${monthLabel(state.month)}发布日历，点击有报告的日期进行筛选`);
+  let html = "";
+  for (let d = 1; d <= days; d++) {
+    const iso = `${state.month}-${pad2(d)}`;
+    const items = byDate.get(iso) || [];
+    if (!items.length) {
+      html += `<span class="cal-day is-empty" aria-hidden="true"><span class="cal-num">${d}</span><span class="cal-dots"></span></span>`;
+      continue;
+    }
+    const sorted = [...items].sort((a, b) => labOrder[a.lab] - labOrder[b.lab]);
+    const dots = sorted.map((r) => `<i class="cal-dot ${r.lab}"></i>`).join("");
+    const selected = state.date === iso;
+    html += `<button type="button" class="cal-day has-items${selected ? " is-selected" : ""}" data-date="${iso}" aria-pressed="${selected}" aria-label="${month} 月 ${d} 日，${items.length} 份报告，${selected ? "已筛选，点击取消" : "点击筛选"}"><span class="cal-num">${d}</span><span class="cal-dots">${dots}</span></button>`;
+  }
+  calendar.innerHTML = html;
+}
+
+function getVisible() {
+  const q = state.q.trim().toLowerCase();
+  return reports
+    .filter((r) => {
+      if (r.date.slice(0, 7) !== state.month) return false;
+      if (state.lab !== "all" && r.lab !== state.lab) return false;
+      if (state.type !== "all" && r.type !== state.type) return false;
+      if (state.date && r.date !== state.date) return false;
+      if (!q) return true;
+      return [r.title, r.en, r.desc, r.type, labInfo[r.lab].name].join(" ").toLowerCase().includes(q);
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || labOrder[a.lab] - labOrder[b.lab]);
+}
+
+function renderActiveBar() {
+  const hasActive = state.date || state.lab !== "all" || state.type !== "all" || state.q.trim();
+  if (!hasActive) {
+    activeBar.innerHTML = '<span class="sort-note">按发布日期倒序</span>';
+    return;
+  }
+  let html = "";
+  if (state.date) {
+    html += `<button type="button" class="active-chip" data-clear-date="1" aria-label="移除日期筛选：${formatDateLabel(state.date)}">${formatDateLabel(state.date)} <span class="x" aria-hidden="true">×</span></button>`;
+  }
+  html += '<button type="button" class="reset-btn" data-reset="1">清除全部筛选</button>';
+  activeBar.innerHTML = html;
+}
+
+function render() {
+  const total = updateCounts();
+  const visible = getVisible();
+  grid.innerHTML = visible.map(cardHTML).join("");
+  grid.hidden = visible.length === 0;
+  emptyBox.hidden = visible.length > 0;
+  shownCount.textContent = String(visible.length);
+  $("#issue-badge").textContent = state.month.replace("-", ".");
+  $("#lede-month").textContent = monthLabel(state.month);
+  renderCalendar();
+  renderActiveBar();
+}
+
+// 类型统计只跟随当前月份与所选实验室；搜索和日期筛选不影响统计数字。
+function updateCounts() {
+  const monthReports = getMonthReports();
+  const total = monthReports.length;
+  const countOpenAI = monthReports.filter((r) => r.lab === "openai").length;
+  const countAnthropic = monthReports.filter((r) => r.lab === "anthropic").length;
+  $("#stat-total").textContent = total;
+  $("#stat-openai").textContent = countOpenAI;
+  $("#stat-anthropic").textContent = countAnthropic;
+  $("#footer-total").textContent = total;
+  $("#footer-openai").textContent = countOpenAI;
+  $("#footer-anthropic").textContent = countAnthropic;
+  document.querySelectorAll("[data-filter-lab]").forEach((b) => {
+    const v = b.dataset.filterLab;
+    b.querySelector(".count").textContent = v === "all" ? total : monthReports.filter((r) => r.lab === v).length;
+  });
+  const labReports = state.lab === "all" ? monthReports : monthReports.filter((r) => r.lab === state.lab);
+  document.querySelectorAll("[data-filter-type]").forEach((b) => {
+    const v = b.dataset.filterType;
+    b.querySelector(".count").textContent = v === "all" ? labReports.length : labReports.filter((r) => r.type === v).length;
+  });
+  totalCountEl.textContent = total;
+  return total;
+}
+
+function syncControls() {
+  monthSelect.value = state.month;
+  document.querySelectorAll("[data-filter-lab]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.filterLab === state.lab));
+  });
+  document.querySelectorAll("[data-filter-type]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.filterType === state.type));
+  });
+}
+
+function resetAll() {
+  state.lab = "all";
+  state.type = "all";
+  state.q = "";
+  state.date = null;
+  search.value = "";
+  syncControls();
+  render();
+}
+
+function setLab(v) {
+  state.lab = v;
+  const labReports = v === "all" ? getMonthReports() : getMonthReports().filter((r) => r.lab === v);
+  if (state.type !== "all" && !labReports.some((r) => r.type === state.type)) state.type = "all";
+  syncControls();
+  render();
+}
+
+document.querySelectorAll("[data-filter-lab]").forEach((b) => {
+  b.addEventListener("click", () => setLab(b.dataset.filterLab));
+});
+document.querySelectorAll("[data-filter-type]").forEach((b) => {
+  b.addEventListener("click", () => { state.type = b.dataset.filterType; syncControls(); render(); });
+});
+monthSelect.addEventListener("change", () => {
+  state.month = monthSelect.value;
+  state.lab = "all";
+  state.type = "all";
+  state.q = "";
+  state.date = null;
+  search.value = "";
+  syncControls();
+  render();
+});
+search.addEventListener("input", () => { state.q = search.value; render(); });
+search.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { search.value = ""; state.q = ""; render(); }
+});
+calendar.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-date]");
+  if (!btn) return;
+  const clickedDate = btn.dataset.date;
+  state.date = state.date === clickedDate ? null : clickedDate;
+  render();
+  const again = calendar.querySelector(`button[data-date="${clickedDate}"]`);
+  if (again) again.focus();
+});
+activeBar.addEventListener("click", (e) => {
+  if (e.target.closest("[data-reset]")) { resetAll(); return; }
+  if (e.target.closest("[data-clear-date]")) { state.date = null; render(); }
+});
+$("#empty-reset").addEventListener("click", resetAll);
+
+for (const m of months) {
+  const opt = document.createElement("option");
+  opt.value = m;
+  opt.textContent = monthLabel(m);
+  monthSelect.append(opt);
+}
+syncControls();
+render();
+</script>
+</body>
+</html>
